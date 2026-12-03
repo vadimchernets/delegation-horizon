@@ -15,10 +15,10 @@ delegation horizon**); for every hour of their own attention they get at least t
 | | |
 |---|---|
 | **Paper, version of record** | [SSRN 7589918](https://ssrn.com/abstract=7589918) · DOI [10.2139/ssrn.7589918](https://doi.org/10.2139/ssrn.7589918) |
-| **Paper, archived** | [10.5281/zenodo.23267267](https://doi.org/10.5281/zenodo.23267267) |
+| **Paper, archived** | [github.com/vadimchernets/papers/tree/main/after-the-programmer-divide](https://github.com/vadimchernets/papers/tree/main/after-the-programmer-divide) |
 | **Paper, full text on GitHub** | [vadimchernets/papers/after-the-programmer-divide](https://github.com/vadimchernets/papers/tree/main/after-the-programmer-divide) |
 | **Predictions, registered on OSF** | [10.17605/OSF.IO/VW6P9](https://doi.org/10.17605/OSF.IO/VW6P9) |
-| **This code, archived** | [10.5281/zenodo.23267444](https://doi.org/10.5281/zenodo.23267444) (concept DOI: it resolves to the latest release, v1.1.0) |
+| **This code, archived** | [github.com/vadimchernets/delegation-horizon](https://github.com/vadimchernets/delegation-horizon) |
 | **Tests** | `python3 -m unittest discover -v`, run on every push for Python 3.9 to 3.13 |
 
 Python 3.9 or later, standard library only (the figure script in `figures/` also uses matplotlib). No accounts, no keys, no network: everything runs on your own computer

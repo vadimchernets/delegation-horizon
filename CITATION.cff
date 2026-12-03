@@ -4,10 +4,6 @@ title: "Delegation horizon: the measurement instrument of 'After the Programmer 
 version: 1.1.0
 date-released: 2026-10-11
 license: MIT
-identifiers:
-  - type: doi
-    value: "10.5281/zenodo.23267444"
-    description: "This code, archived on Zenodo: concept DOI of all releases (this is release v1.1.0)"
 repository-code: "https://github.com/vadimchernets/delegation-horizon"
 keywords:
   - verified delegation horizon
@@ -29,4 +25,4 @@ preferred-citation:
   month: 10
   doi: "10.2139/ssrn.7589918"
   url: "https://ssrn.com/abstract=7589918"
-  notes: "Archived on Zenodo: https://doi.org/10.5281/zenodo.23267267. Predictions registered on OSF: https://doi.org/10.17605/OSF.IO/VW6P9."
+  notes: "Paper: https://github.com/vadimchernets/papers/tree/main/after-the-programmer-divide. Predictions registered on OSF: https://doi.org/10.17605/OSF.IO/VW6P9."

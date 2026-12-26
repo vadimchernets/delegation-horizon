@@ -16,10 +16,14 @@ protocol and the person who collected the candidates. Among rows that name the s
 launched first. One address per product: scheme, case, www, a trailing slash, a fragment and tracking parameters do
 not count; on GitHub only owner/repository counts (.git, /tree/..., /commit/..., ?tab=... do not), and an address
 without a scheme gets https://. The frozen file carries that one spelling, so tools/liveness.py sees what was drawn.
+Files that let anyone check the draw without this code: --lines writes the exact lines whose SHA-256 is the pool
+digest (any sha256 tool gives the digest back from them), and --keys writes, for every eligible candidate, its
+stratum, address, key, rank in its stratum and whether it was drawn, so each key is SHA-256 of the text
+"<pool digest>:<beacon>:<address>" in UTF-8 and can be recomputed by hand.
 Usage:
-  python3 tools/freeze_sample.py candidates.csv --digest            # step 1: the pool digest to register
+  python3 tools/freeze_sample.py candidates.csv --digest [--lines pool-lines.txt]   # step 1: the pool digest
   python3 tools/freeze_sample.py candidates.csv --beacon <randomness of the named drand round> \
-      --per-stratum 100 --out f27-sample.csv                          # step 2, after the round is published
+      --per-stratum 100 --out f27-sample.csv [--keys draw-keys.csv]   # step 2, after the round is published
   python3 tools/freeze_sample.py --check f27-sample.csv --sha256 <the hash printed when it was frozen>
 candidates.csv columns: name, url, stratum, launched (YYYY-MM-DD), evidence; other columns are kept.
 The frozen file is read by tools/liveness.py (columns name and url) on every scoring date.
@@ -30,6 +34,7 @@ import csv
 import datetime as dt
 import hashlib
 import io
+import os
 import re
 import sys
 import urllib.parse
@@ -80,10 +85,15 @@ def written_url(url):
     return "https://" + normal_url(url)
 
 
+def pool_lines(rows):
+    """The bytes whose SHA-256 is the pool digest: one line 'stratum<TAB>address' per candidate, sorted, LF, UTF-8."""
+    lines = sorted(f"{r['stratum'].strip()}\t{normal_url(r['url'])}" for r in rows)
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
 def pool_digest(rows):
     """SHA-256 of the eligible pool, independent of row order: one line 'stratum<TAB>address' per candidate."""
-    lines = sorted(f"{r['stratum'].strip()}\t{normal_url(r['url'])}" for r in rows)
-    return hashlib.sha256(("\n".join(lines) + "\n").encode("utf-8")).hexdigest()
+    return hashlib.sha256(pool_lines(rows)).hexdigest()
 
 
 def key(seed, url):
@@ -127,7 +137,10 @@ def eligible(rows, start, end):
         by_address[normal_url(r["url"])].append(r)
     unique = []
     for same in by_address.values():
-        same.sort(key=lambda r: (parse_date(r["launched"]), r["name"], r["url"]))
+        # the earliest launched; rows launched the same day are ordered by every column, so the order of the file
+        # never decides which row stays
+        same.sort(key=lambda r: (parse_date(r["launched"]), r["name"], r["url"],
+                                 sorted((k or "", v or "") for k, v in r.items() if isinstance(v, str))))
         unique.append(same[0])
         if len(same) > 1:
             left_out["same address as another row"] += len(same) - 1
@@ -167,6 +180,23 @@ def sha_file(path):
         return hashlib.sha256(fh.read()).hexdigest()
 
 
+LIVENESS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "liveness.py")
+
+
+def keys_table(pool, seed, sample):
+    """Every eligible candidate with its key and rank in its stratum, and whether it was drawn, as CSV bytes."""
+    drawn = {normal_url(r["url"]) for r in sample}
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["stratum", "address", "key", "rank_in_stratum", "drawn"])
+    rank = Counter()
+    for r in sorted(pool, key=lambda r: (r["stratum"].strip(), key(seed, r["url"]))):
+        s = r["stratum"].strip()
+        rank[s] += 1
+        w.writerow([s, normal_url(r["url"]), key(seed, r["url"]), rank[s], "yes" if normal_url(r["url"]) in drawn else "no"])
+    return buf.getvalue().encode("utf-8")
+
+
 def freeze(args):
     start, end = (parse_date(d) for d in (args.start, args.end))
     fields, rows = read_candidates(args.candidates)
@@ -179,6 +209,12 @@ def freeze(args):
         print(f"pool digest {digest}")
         print(f"candidates file sha256 {sha_file(args.candidates)}")
         print(f"freeze_sample.py sha256 {sha_file(__file__)}")
+        if os.path.exists(LIVENESS):
+            print(f"liveness.py sha256 {sha_file(LIVENESS)}")
+        if args.lines:
+            with open(args.lines, "wb") as fh:
+                fh.write(pool_lines(pool))
+            print(f"pool lines written to {args.lines} (their sha256 is the pool digest)")
         print("Register these on OSF; then wait for the beacon round named in the protocol and draw with --beacon.")
         return
     if not args.beacon:
@@ -194,6 +230,9 @@ def freeze(args):
     data = canonical(fields, sample)
     with open(args.out, "wb") as fh:
         fh.write(data)
+    if args.keys:
+        with open(args.keys, "wb") as fh:
+            fh.write(keys_table(pool, seed, sample))
     counts = Counter(r["stratum"].strip() for r in sample)
     print(f"{len(rows)} candidates, {len(pool)} eligible; pool digest {digest}; beacon {args.beacon.strip().lower()}")
     for reason, n in sorted(left_out.items()):
@@ -202,7 +241,9 @@ def freeze(args):
         print(f"  {s}: {counts[s]} drawn of {sum(r['stratum'].strip() == s for r in pool)} eligible")
     print(f"{len(sample)} products written to {args.out}")
     print(f"candidates file sha256 {sha_file(args.candidates)}; freeze_sample.py sha256 {sha_file(__file__)}")
-    print(f"sha256 {hashlib.sha256(data).hexdigest()}  (register this on OSF with the Zenodo DOI by 31 December 2026)")
+    if args.keys:
+        print(f"keys of all {len(pool)} eligible candidates written to {args.keys}")
+    print(f"sha256 {hashlib.sha256(data).hexdigest()}  (register this on OSF with the tag that seals it by 31 December 2026)")
 
 
 def check(args):
@@ -231,6 +272,8 @@ def main(argv=None):
     ap.add_argument("--from", dest="start", default=WINDOW[0], help="first launch date admitted (default 2026-10-01)")
     ap.add_argument("--to", dest="end", default=WINDOW[1], help="last launch date admitted (default 2026-12-31)")
     ap.add_argument("--out", help="the frozen sample to write")
+    ap.add_argument("--lines", help="with --digest: write the lines whose sha256 is the pool digest")
+    ap.add_argument("--keys", help="with --beacon: write every eligible candidate's key, rank and whether drawn")
     ap.add_argument("--check", help="a sample file to compare with --sha256")
     ap.add_argument("--sha256", help="the hash printed when the sample was frozen")
     args = ap.parse_args(argv)

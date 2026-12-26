@@ -1,5 +1,6 @@
 name: archive-sources
-# Monthly: give every source in sources/claims.csv a dated copy in the Internet Archive.
+# Monthly: give every source in sources/claims.csv, and every address of the F27 sample outside GitHub, a dated copy in the
+# Internet Archive.
 on:
   schedule:
     - cron: "17 6 1 * *"
@@ -9,16 +10,43 @@ permissions:
 jobs:
   archive:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python3 tools/archive_urls.py sources/claims.csv --pause 10
+      - name: F27 sample, a dated copy of every address each month to January 2029 (kits/f27-protocol.md, step 7)
+        run: |
+          if [ ! -f f27/f27-sample.csv ] || [ "$(date -u +%Y%m)" -gt 202901 ]; then echo "no F27 archiving due"; exit 0; fi
+          mkdir -p f27/archive-log
+          python3 - <<'PY'
+          import csv, datetime, sys, time
+          sys.path.insert(0, "tools")
+          from archive_urls import save_copy
+          month = datetime.date.today().strftime("%Y-%m")
+          rows = list(csv.DictReader(open("f27/f27-sample.csv", encoding="utf-8")))
+          with open(f"f27/archive-log/{month}.csv", "w", newline="", encoding="utf-8") as fh:
+              w = csv.writer(fh, lineterminator="\n")
+              w.writerow(["url", "saved_utc", "archive_url"])
+              for r in rows:
+                  if r["url"].startswith("https://github.com/"):
+                      continue   # a repository is dated by its commits, not by captures
+                  copy = ""
+                  for wait in (0, 60, 300):   # the save service refuses bursts: try again later
+                      time.sleep(wait)
+                      copy = save_copy(r["url"])
+                      if copy:
+                          break
+                  w.writerow([r["url"], datetime.datetime.utcnow().isoformat(timespec="seconds"), copy])
+                  time.sleep(10)
+          PY
       - name: Commit new archive links
         run: |
-          if git diff --quiet sources/claims.csv; then echo "nothing new"; exit 0; fi
+          git add f27/archive-log 2>/dev/null || true
+          if git diff --quiet sources/claims.csv && git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Archive new source links"
+          git commit -am "Archive new source links and F27 addresses"
           git push

@@ -1,0 +1,7 @@
+818 candidates, 818 eligible
+pool digest 465c0132d3a74e90f25855146d4500492e1686ca018c46512e8f5ba6c1e2c24a
+candidates file sha256 a7f5ed539a4a6535173a49bd6a94242494edcdbdefff56afaa7fd79a01e9f234
+freeze_sample.py sha256 77978e95ad7fdb9cf7801f73595e1540f4cbf5755611f943cd419bc957ee3dfb
+liveness.py sha256 8398d8a380fe74a63885d44715de024e665d7d3e5d789ce92a7832ec7fb94628
+pool lines written to f27/pool-lines.txt (their sha256 is the pool digest)
+Register these on OSF; then wait for the beacon round named in the protocol and draw with --beacon.

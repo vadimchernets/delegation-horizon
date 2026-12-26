@@ -111,6 +111,20 @@ class Freeze(unittest.TestCase):
         self.assertEqual((r1.returncode, r2.returncode), (0, 0))
         self.assertEqual(out1.read_bytes(), out2.read_bytes())
 
+    def test_twin_rows_of_one_day_do_not_let_the_order_decide(self):
+        """Two rows with one address, one day and one name, in different strata: the same one stays either way."""
+        twins = [["Twin", "https://github.com/t/twin", "repositories", "2026-11-15", "trailer", ""],
+                 ["Twin", "https://github.com/t/twin", "launch-sites", "2026-11-15", "maker says so", ""]]
+        base = candidates()
+        r1, out1 = self.freeze(base + twins, name="a.csv")
+        r2, out2 = self.freeze(twins[::-1] + base, name="b.csv")
+        self.assertEqual((r1.returncode, r2.returncode), (0, 0))
+        self.assertEqual(out1.read_bytes(), out2.read_bytes())
+        digests = {freeze_sample.pool_digest(freeze_sample.eligible(
+            [dict(zip(HEAD, row)) for row in rows], freeze_sample.parse_date("2026-10-01"),
+            freeze_sample.parse_date("2026-12-31"))[0]) for rows in (base + twins, twins[::-1] + base)}
+        self.assertEqual(len(digests), 1)
+
     def test_another_seed_draws_another_sample(self):
         r1, out1 = self.freeze(candidates(), name="a.csv")
         out2 = self.dir / "b.csv"
@@ -230,6 +244,26 @@ class CommitThenReveal(unittest.TestCase):
         rows = [dict(zip(HEAD, x)) for x in candidates(extra=False)]
         more = rows + [dict(zip(HEAD, ["new", "https://example.org/new", "repositories", "2026-10-02", "e", ""]))]
         self.assertNotEqual(freeze_sample.pool_digest(rows), freeze_sample.pool_digest(more))
+
+    def test_the_draw_can_be_checked_without_this_code(self):
+        """The pool lines give the digest back with any sha256 tool, and every key in the keys file is the SHA-256 of
+        'pool digest:beacon:address', so the draw is checked from two files and the beacon alone."""
+        path = write(self.dir, candidates())
+        lines, keys, out = self.dir / "pool-lines.txt", self.dir / "keys.csv", self.dir / "s.csv"
+        r = run(path, "--digest", "--lines", lines)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        digest = hashlib.sha256(lines.read_bytes()).hexdigest()
+        self.assertIn(f"pool digest {digest}", r.stdout)
+        self.assertIn("liveness.py sha256 ", r.stdout)
+        r = run(path, "--beacon", "ab12", "--per-stratum", "100", "--out", out, "--keys", keys)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        table = read(keys)
+        self.assertEqual(len(table), len(lines.read_text().splitlines()))
+        for row in table:
+            self.assertEqual(row["key"], hashlib.sha256(f"{digest}:ab12:{row['address']}".encode()).hexdigest())
+        drawn = {row["address"] for row in table if row["drawn"] == "yes"}
+        self.assertEqual(drawn, {freeze_sample.normal_url(x["url"]) for x in read(out)})
+        self.assertTrue(all(int(row["rank_in_stratum"]) <= 100 for row in table if row["drawn"] == "yes"))
 
     def test_dates_read_the_same_on_every_python(self):
         self.assertEqual(freeze_sample.parse_date("20261005"), freeze_sample.parse_date("2026-10-05"))

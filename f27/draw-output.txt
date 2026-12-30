@@ -1,0 +1,8 @@
+818 candidates, 818 eligible; pool digest 465c0132d3a74e90f25855146d4500492e1686ca018c46512e8f5ba6c1e2c24a; beacon 2314aff474201a16c929a43eca64933c9cdf4ac491ebffbd3b7cba1fb3d5f813
+  1-github: 101 drawn of 557 eligible
+  2-launch-site: 101 drawn of 160 eligible
+  3-showcase: 101 drawn of 101 eligible
+303 products written to f27/f27-sample.csv
+candidates file sha256 a7f5ed539a4a6535173a49bd6a94242494edcdbdefff56afaa7fd79a01e9f234; freeze_sample.py sha256 77978e95ad7fdb9cf7801f73595e1540f4cbf5755611f943cd419bc957ee3dfb
+keys of all 818 eligible candidates written to f27/draw-keys.csv
+sha256 1f504477972b03f02dd051e1b95e54005c16a9bbe43fedda1249670fe9cc3cce  (register this on OSF with the tag that seals it by 31 December 2026)

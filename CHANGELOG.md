@@ -13,8 +13,8 @@ Fixes after the independent review of 10 October 2026:
   collection let a collector compute every key and choose which products to enter. Now `--digest` prints the SHA-256
   of the closed pool, which is registered on OSF, and the key is a public drand beacon round published after that
   registration (`--beacon`); one spelling per product (GitHub owner/repository only; https:// added), written so into
-  the frozen file; dates read by one rule on every Python; the sample's hash is registered on OSF with the Zenodo
-  DOI by 31 December 2026, since a Zenodo record's files can be changed for 30 days.
+  the frozen file; dates read by one rule on every Python; the sample's hash is registered on OSF
+  by 31 December 2026, so the sealed file cannot be changed afterwards.
 - `tools/liveness.py` follows F27's registered words, "unreachable or not updated for 12 months": archived is its
   own column and does not retire a product; 403, 429 and 5xx are retried and, if they persist, marked unknown for
   the hand check instead of retired; GitHub's rate limit is waited out from its reset header, and an optional
@@ -73,7 +73,7 @@ Fixes after the independent review of 10 October 2026:
 - `predictions/set_b.py` (new): the frozen came-true and did-not rules of the nine Set B predictions written on an
   interval, applied to a study's estimates.
 - `kits/f27-sample.md` and `tools/freeze_sample.py` (new): F27 is unresolved unless its sample of at least 300
-  agent-built products is frozen on Zenodo by 31 December 2026. The kit sets out a protocol with a default for each
+  agent-built products is frozen by 31 December 2026. The kit sets out a protocol with a default for each
   choice the registration leaves open; the tool draws the sample by keys anyone can recompute (SHA-256 of seed and
   address), prints the hash for the deposit, and `--check` confirms the file on each scoring date.
 - `tools/liveness.py`: the default window is 365 days, F27's "not updated for 12 months" (it was 180, which would
@@ -89,7 +89,7 @@ Fixes after the independent review of 10 October 2026:
 - `record_card.py`: the count line printed "8 needed needed"; it prints "(8 needed)" again.
 - `figures/figure_a1_calendar.py` (new): draws Figure A1 from `predictions/predictions.csv`, as its note in the paper
   says it is drawn, in the published order of rows; it adds the two commitments due before any check, the F27
-  sample frozen on Zenodo by 31 December 2026 and every Set B protocol registered by 30 June 2027. The paper embeds
+  sample frozen by 31 December 2026 and every Set B protocol registered by 30 June 2027. The paper embeds
   `figure-A1-calendar-v2`.
 - `tools/guarantor_record.py` (new, Section 7.2): the guarantor's record the paper proposes, computed from the
   ledger of `templates/guarantor-record.md` (now also a CSV, with `examples/guarantor-ledger.csv` and the lines it

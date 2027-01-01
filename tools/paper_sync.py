@@ -41,6 +41,10 @@ SHOWN = 8                                          # problems shown on one FAIL 
 # purpose, the difference is declared here and in the note under Table A6, and the paper's wording is checked instead.
 A6_TEXT = ("prediction", "measure", "baseline", "unresolved_if", "fallback_source", "nearest_prior_or_counter_forecast")
 A6_DECLARED = {
+    ("F27", "measure"): "A sample of at least 300 public products built mainly with coding agents, launched October to "
+                        "December 2026, frozen on [an open archive] by 31 December 2026; liveness checked by the "
+                        "companion script. Came true if fewer than 50% are retired (unreachable or not updated for 12 "
+                        "months) on 31 December 2028",
     ("F4a", "baseline"): "No public baseline; Gartner (Tyagi, 2026, as summarised by Tray.ai, 2026) expects 60% of "
                          "vibe-coded applications retired by 2028, counting all applications",
     ("F4a", "nearest_prior_or_counter_forecast"):

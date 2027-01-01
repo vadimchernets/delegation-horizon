@@ -116,7 +116,7 @@ def build(folder):
     def said(r, column):                         # Table A6 prints the registered words, or the declared ones
         return paper_sync.A6_DECLARED.get((r["id"], column), r[column])
 
-    lines += [f"| {r['id']} ({r['set']}) | **{r['prediction']}.** {r['measure']} Baseline: {said(r, 'baseline')} "
+    lines += [f"| {r['id']} ({r['set']}) | **{r['prediction']}.** {said(r, 'measure')} Baseline: {said(r, 'baseline')} "
               f"| Check: {r['check_date']}. Final date: {r['final_date']}. p = {r['probability']}; models {models(r)}. "
               f"Unresolved if: {r['unresolved_if']}. Fallback: {r['fallback_source']}. Nearest prior or counter "
               f"forecast: {said(r, 'nearest_prior_or_counter_forecast')} |" for r in rows]

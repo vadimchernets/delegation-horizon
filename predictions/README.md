@@ -28,7 +28,7 @@ of two shares in points with the Newcombe hybrid score interval, and `or` the Ma
 with the Robins-Breslow-Greenland interval (90% by default, for F7); with `--id`, each also applies the rule. The
 sample sizes of Section 11.2 are `../tools/power.py`.
 
-**The F27 sample.** F27 is unresolved unless its sample is frozen on Zenodo by 31 December 2026:
+**The F27 sample.** F27 is unresolved unless its sample is frozen by 31 December 2026:
 `../kits/f27-sample.md` is the protocol and `../tools/freeze_sample.py` draws and seals it.
 
 Scoring: copy `outcomes-template.csv`, fill in each status and the evidence, and run

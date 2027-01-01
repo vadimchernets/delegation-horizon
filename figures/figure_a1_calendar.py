@@ -4,7 +4,7 @@
 Teaches: every registered prediction is a dated test. One row per prediction of predictions/predictions.csv, sorted by
 the start of its check: a filled dot for a check on a fixed day, a light bar for a check in a year or a data year, a
 ring at the final date (no comparable data by then means unresolved), the annual scorecards from October 2027 to
-2031, and two commitments that fall due before any check: the F27 sample, frozen on Zenodo by 31 December 2026 (its
+2031, and two commitments that fall due before any check: the F27 sample, frozen by 31 December 2026 (its
 measure), and the protocol of every Set B study, registered by 30 June 2027 (the registration_deadline column), or
 the prediction is recorded as not conducted. Every date, label and probability comes from the table; one title (F32)
 is shortened to fit its column, in the words of predictions/changelog-v1-v2.md, and the RevenueCat report is drawn in
@@ -173,7 +173,7 @@ def draw(out):
                     mec=handle.get_markeredgecolor(), mew=1.0)
         ax.text(7.6, yy, text, ha="left", va="center", fontsize=7.5, color=GREY)
     ax.plot([96.0], [ly], marker="s", ms=7.4, mfc="white", mec=ACCENT, mew=0.9)
-    ax.text(98.6, ly, "due before the check: the F27 sample frozen on Zenodo, and every Set B protocol",
+    ax.text(98.6, ly, "due before the check: the F27 sample frozen, and every Set B protocol",
             ha="left", va="center", fontsize=7.5, color=GREY)
     ax.text(98.6, ly - 3.75, "registered by the dashed line of 30 June 2027, or recorded as not conducted",
             ha="left", va="center", fontsize=7.5, color=GREY)

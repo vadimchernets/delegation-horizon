@@ -4,7 +4,7 @@ Scripts that draw figures of the paper from this repository, so a figure can be 
 
 | File | Paper | What it draws |
 |---|---|---|
-| `figure_a1_calendar.py` | Figure A1 (Appendix D), cited from Section 11.4 | The calendar of checks, one row per prediction of `predictions/predictions.csv`: checks, final dates, the annual scorecards, and the two commitments due before any check (the F27 sample frozen on Zenodo by 31 December 2026, and every Set B protocol registered by 30 June 2027) |
+| `figure_a1_calendar.py` | Figure A1 (Appendix D), cited from Section 11.4 | The calendar of checks, one row per prediction of `predictions/predictions.csv`: checks, final dates, the annual scorecards, and the two commitments due before any check (the F27 sample frozen by 31 December 2026, and every Set B protocol registered by 30 June 2027) |
 | `figure_a4_checking_process.py` | Figure A4 (Appendix F), cited from Sections 6.5 and 10.5 | The four steps of the checking process of Section 6.5, what each stands in for, what each earns under rules v1.1 (read from `horizon.py`, so a change of the rules shows in the figure) and where each stops |
 
 ```
